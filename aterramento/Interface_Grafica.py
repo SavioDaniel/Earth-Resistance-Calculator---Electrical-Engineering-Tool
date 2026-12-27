@@ -1,8 +1,9 @@
-import math
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Rectangle
 from matplotlib.widgets import Slider, Button, RadioButtons
+
+import formulas
 
 class DemonstracaoAterramentoSeparada:
     def __init__(self):
@@ -31,7 +32,7 @@ class DemonstracaoAterramentoSeparada:
         """Fórmula de Dwight para hastes verticais"""
         if L <= 0 or d <= 0:
             return float('inf')
-        return (rho / (2 * math.pi * L)) * math.log(4 * L / d)
+        return formulas.haste_unica(rho, L, d)
     
     def setup_ui(self):
         """Configura a interface de controles"""

@@ -1,6 +1,7 @@
-import math
 import tkinter as tk
 from tkinter import ttk, messagebox
+
+import formulas
 
 class CalculadoraAterramento:
     def __init__(self, root):
@@ -190,7 +191,7 @@ class CalculadoraAterramento:
         info_frame = ttk.Frame(inner_frame)
         info_frame.grid(row=1, column=0, columnspan=3, sticky="w", pady=(0, 15))
         
-        ttk.Label(info_frame, text="📐 Fórmula: R = ρ/(2πL) × [ln(2L/d) + ln(L/2h) - 2 + 2h/L]", 
+        ttk.Label(info_frame, text="📐 Fórmula: R = ρ/(2πL) × [ln(4L/d) + ln(L/h) - 2 + 2h/L]", 
                  style='Normal.TLabel', foreground='#2c3e50', font=('Arial', 9, 'italic')).pack(anchor="w")
         
         campos = [
@@ -275,7 +276,7 @@ class CalculadoraAterramento:
         if comprimento is None or diametro is None:
             raise ValueError("Valores inválidos")
         
-        R = (resistividade_solo / (2 * math.pi * comprimento)) * (math.log((4 * comprimento) / diametro) - 1)
+        R = formulas.haste_unica(resistividade_solo, comprimento, diametro)
         
         return {
             'resistencia': R,
@@ -293,10 +294,7 @@ class CalculadoraAterramento:
             raise ValueError("Valores inválidos")
         
        
-        R = resistividade_solo / (2 * math.pi * n_hastes * comprimento) * (
-            math.log(4 * comprimento / diametro) - 1 + 
-            2 * (comprimento / espacamento) * math.log(2 * n_hastes / math.pi)
-        )
+        R = formulas.hastes_em_linha(resistividade_solo, n_hastes, comprimento, diametro, espacamento)
         
         return {
             'resistencia': R,
@@ -318,11 +316,7 @@ class CalculadoraAterramento:
             raise ValueError("Valores inválidos")
         
         
-        R = (resistividade_solo / (2 * math.pi * comprimento)) * (
-            math.log(2 * comprimento / diametro) + 
-            math.log(comprimento / (2 * profundidade)) - 
-            2 + (2 * profundidade / comprimento)
-        )
+        R = formulas.condutor_horizontal(resistividade_solo, comprimento, diametro, profundidade)
         
         return {
             'resistencia': R,
@@ -343,7 +337,7 @@ class CalculadoraAterramento:
         if any(v is None for v in [area, comprimento_total, profundidade]):
             raise ValueError("Valores inválidos")
         
-        R = resistividade_solo * (1/comprimento_total + 1/math.sqrt(20*area)) * (1 + 1/(1 + profundidade * math.sqrt(area/10)))
+        R = formulas.malha(resistividade_solo, area, comprimento_total, profundidade)
         
         return {
             'resistencia': R,
@@ -447,7 +441,7 @@ class CalculadoraAterramento:
             sugestoes.extend([
                 f"Aumentar número de hastes",
                 f"Aumentar comprimento das hastes para 3-4m",
-                f"Reduzir espaçamento entre hastes"
+                "Aumentar espaçamento entre hastes"
             ])
         elif configuracao == 'Condutor horizontal enterrado':
             sugestoes.extend([

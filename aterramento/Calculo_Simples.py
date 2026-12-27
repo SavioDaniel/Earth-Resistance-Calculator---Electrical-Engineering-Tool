@@ -1,5 +1,7 @@
 import math
 
+import formulas
+
 print("=" * 50)
 print("CALCULADORA DE RESISTÊNCIA DE ATERRAMENTO")
 print("=" * 50)
@@ -20,8 +22,7 @@ def haste_vertical_unica():
     comprimento = float(input("Comprimento da haste (m): "))
     diametro = float(input("Diâmetro da haste (m): "))
     
-    # Fórmula CORRETA para haste vertical (IEEE Std 142)
-    R = (resistividade_solo / (2 * math.pi * comprimento)) * (math.log((4 * comprimento) / diametro) - 1)
+    R = formulas.haste_unica(resistividade_solo, comprimento, diametro)
     
     return R, comprimento, diametro
 
@@ -32,30 +33,9 @@ def multiplas_hastes_linha():
     diametro = float(input("Diâmetro das hastes (m): "))
     espacamento = float(input("Espaçamento entre hastes (m): "))
     
-    # Resistência de uma haste isolada
-    R_uma_haste = (resistividade_solo / (2 * math.pi * comprimento)) * (math.log((4 * comprimento) / diametro) - 1)
+    R = formulas.hastes_em_linha(resistividade_solo, n_hastes, comprimento, diametro, espacamento)
     
-    # Fator de utilização mais preciso
-    if n_hastes == 2:
-        fator_utilizacao = 0.85
-    elif n_hastes == 3:
-        fator_utilizacao = 0.75
-    elif n_hastes == 4:
-        fator_utilizacao = 0.65
-    elif n_hastes == 5:
-        fator_utilizacao = 0.60
-    elif n_hastes == 6:
-        fator_utilizacao = 0.55
-    elif n_hastes == 8:
-        fator_utilizacao = 0.50
-    elif n_hastes == 10:
-        fator_utilizacao = 0.45
-    else:
-        fator_utilizacao = 0.40
-    
-    R_total = R_uma_haste / (n_hastes * fator_utilizacao)
-    
-    return R_total, n_hastes, comprimento, diametro, espacamento, R_uma_haste, fator_utilizacao
+    return R, n_hastes, comprimento, diametro, espacamento
 
 def condutor_horizontal():
     print("\n--- Condutor Horizontal ---")
@@ -63,10 +43,7 @@ def condutor_horizontal():
     diametro = float(input("Diâmetro do condutor (m): "))
     profundidade = float(input("Profundidade de enterramento (m): "))
     
-    # Fórmula de Laurent para condutor horizontal
-    R = (resistividade_solo / (math.pi * comprimento)) * (
-        math.log((2 * comprimento) / math.sqrt(diametro * profundidade)) + 0.5
-    )
+    R = formulas.condutor_horizontal(resistividade_solo, comprimento, diametro, profundidade)
     
     return R, comprimento, diametro, profundidade
 
@@ -76,8 +53,7 @@ def malha_aterramento():
     comprimento_total = float(input("Comprimento total dos condutores (m): "))
     profundidade = float(input("Profundidade da malha (m): "))
     
-    # Fórmula de Schwarz para malha
-    R = resistividade_solo * (1/comprimento_total + 1/math.sqrt(20*area)) * (1 + 1/(1 + profundidade * math.sqrt(area/10)))
+    R = formulas.malha(resistividade_solo, area, comprimento_total, profundidade)
     
     return R, area, comprimento_total, profundidade
 
@@ -92,9 +68,9 @@ try:
         config = "Haste vertical única"
         detalhes = {"comprimento": comprimento, "diametro": diametro}
     elif opcao == "2":
-        resistencia, n_hastes, comprimento, diametro, espacamento, R_uma_haste, fator_utilizacao = multiplas_hastes_linha()
+        resistencia, n_hastes, comprimento, diametro, espacamento = multiplas_hastes_linha()
         config = "Múltiplas hastes em linha"
-        detalhes = {"n_hastes": n_hastes, "comprimento": comprimento, "diametro": diametro, "espacamento": espacamento, "R_uma_haste": R_uma_haste, "fator_utilizacao": fator_utilizacao}
+        detalhes = {"n_hastes": n_hastes, "comprimento": comprimento, "diametro": diametro, "espacamento": espacamento}
     elif opcao == "3":
         resistencia, comprimento, diametro, profundidade = condutor_horizontal()
         config = "Condutor horizontal"
@@ -136,11 +112,11 @@ try:
         L = detalhes["comprimento"]
         d = detalhes["diametro"]
         parte1 = resistividade_solo / (2 * math.pi * L)
-        parte2 = math.log((4 * L) / d) - 1
-        print(f"Fórmula: R = (ρ / (2πL)) × [ln(4L/d) - 1]")
-        print(f"R = ({resistividade_solo} / (2×π×{L})) × [ln(4×{L}/{d}) - 1]")
-        print(f"R = ({resistividade_solo} / {2*math.pi*L:.2f}) × [ln({4*L/d:.1f}) - 1]")
-        print(f"R = {parte1:.2f} × [{math.log(4*L/d):.2f} - 1]")
+        parte2 = math.log((8 * L) / d) - 1
+        print(f"Fórmula: R = (ρ / (2πL)) × [ln(8L/d) - 1]")
+        print(f"R = ({resistividade_solo} / (2×π×{L})) × [ln(8×{L}/{d}) - 1]")
+        print(f"R = ({resistividade_solo} / {2*math.pi*L:.2f}) × [ln({8*L/d:.1f}) - 1]")
+        print(f"R = {parte1:.2f} × [{math.log(8*L/d):.2f} - 1]")
         print(f"R = {parte1:.2f} × {parte2:.2f}")
         print(f"R = {resistencia:.2f} Ω")
     
@@ -148,21 +124,13 @@ try:
         L = detalhes["comprimento"]
         d = detalhes["diametro"]
         n = detalhes["n_hastes"]
-        R_uma = detalhes["R_uma_haste"]
-        fator = detalhes["fator_utilizacao"]
-        
-        print(f"1. Resistência de UMA haste:")
-        print(f"   R_uma = (ρ / (2πL)) × [ln(4L/d) - 1]")
-        print(f"   R_uma = ({resistividade_solo} / (2×π×{L})) × [ln(4×{L}/{d}) - 1]")
-        print(f"   R_uma = {R_uma:.2f} Ω")
-        
-        print(f"\n2. Fator de utilização para {n} hastes: η = {fator}")
-        
-        print(f"\n3. Resistência TOTAL:")
-        print(f"   R_total = R_uma / (n × η)")
-        print(f"   R_total = {R_uma:.2f} / ({n} × {fator})")
-        print(f"   R_total = {R_uma:.2f} / {n * fator:.2f}")
-        print(f"   R_total = {resistencia:.2f} Ω")
+        s = detalhes["espacamento"]
+        parte1 = resistividade_solo / (2 * math.pi * n * L)
+        parte2 = math.log(8 * L / d) - 1
+        parte3 = 2 * (L / s) * math.log(2 * n / math.pi) if n > 1 else 0
+        print("Fórmula: R = (ρ / (2πnL)) × [ln(8L/d) - 1 + 2(L/s) × ln(2n/π)]")
+        print(f"R = {parte1:.2f} × [{parte2:.2f} + {parte3:.2f}]")
+        print(f"R = {resistencia:.2f} Ω")
     
     # Sugestões de melhoria
     if resistencia > 10.0:
@@ -174,7 +142,7 @@ try:
         elif opcao == "2":
             print(f"• Aumentar número de hastes para {detalhes['n_hastes'] + 2}")
             print(f"• Aumentar comprimento das hastes para 3-4m")
-            print(f"• Reduzir espaçamento entre hastes para 2.0m")
+            print(f"• Aumentar espaçamento entre hastes")
         elif opcao == "3":
             print(f"• Aumentar comprimento do condutor para {detalhes['comprimento'] * 1.5:.1f}m")
             print(f"• Enterrar em maior profundidade (0.8-1.0m)")
@@ -190,10 +158,14 @@ try:
     
     # Mostrar próximo passo para atingir ≤ 10 Ω
     if resistencia > 10.0 and opcao == "2":
-        n_minimo = math.ceil(detalhes['R_uma_haste'] / (10 * detalhes['fator_utilizacao']))
-        print(f"\n--- PARA ATINGIR ≤ 10 Ω ---")
-        print(f"Número mínimo de hastes necessárias: {n_minimo}")
-        print(f"Resistência estimada com {n_minimo} hastes: {detalhes['R_uma_haste']/(n_minimo * detalhes['fator_utilizacao']):.2f} Ω")
+        L, d, s = detalhes["comprimento"], detalhes["diametro"], detalhes["espacamento"]
+        for n in range(detalhes["n_hastes"] + 1, 1001):
+            estimada = formulas.hastes_em_linha(resistividade_solo, n, L, d, s)
+            if estimada <= 10.0:
+                print(f"\n--- PARA ATINGIR ≤ 10 Ω ---")
+                print(f"Número mínimo de hastes necessárias: {n}")
+                print(f"Resistência estimada com {n} hastes: {estimada:.2f} Ω")
+                break
     
 except ValueError:
     print("Erro: Digite valores numéricos válidos!")

@@ -22,6 +22,8 @@ Os arquivos ficam na pasta `aterramento/`:
 | `Calculo_Geral_Aterramento.py` | Calculadora com interface gráfica (**comece por aqui**) | Nada além do Python |
 | `Calculo_Simples.py` | Versão para o terminal, com o cálculo detalhado para hastes | Nada além do Python |
 | `Interface_Grafica.py` | Demonstração interativa com gráficos para uma haste | `matplotlib` e `numpy` |
+| `formulas.py` | Fórmulas usadas pelos três programas | Nada além do Python |
+| `testes.py` | Testes automatizados | Nada além do Python |
 
 ## Como rodar
 
@@ -42,32 +44,39 @@ pip install matplotlib numpy
 python Interface_Grafica.py
 ```
 
-## Fórmulas da calculadora principal
+Para rodar os testes:
+
+```bash
+python testes.py
+```
+
+## Fórmulas
+
+Ficam em `formulas.py` e são as mesmas nos três programas.
 
 | Configuração | Fórmula |
 |---|---|
-| Haste vertical única | `R = ρ/(2πL) × [ln(4L/d) − 1]` |
-| Múltiplas hastes em linha | `R = ρ/(2πnL) × [ln(4L/d) − 1 + 2(L/s) × ln(2n/π)]` |
-| Condutor horizontal enterrado | `R = ρ/(2πL) × [ln(2L/d) + ln(L/2h) − 2 + 2h/L]` |
-| Malha | `R = ρ × (1/L + 1/√(20A)) × [1 + 1/(1 + h√(A/10))]` |
+| Haste vertical única | `R = ρ/(2πL) × [ln(8L/d) − 1]` |
+| Múltiplas hastes em linha | `R = ρ/(2πnL) × [ln(8L/d) − 1 + 2(L/s) × ln(2n/π)]` |
+| Condutor horizontal enterrado | `R = ρ/(2πL) × [ln(4L/d) + ln(L/h) − 2 + 2h/L]` |
+| Malha (Sverak, IEEE 80) | `R = ρ × {1/L + 1/√(20A) × [1 + 1/(1 + h√(20/A))]}` |
 
 `ρ`: resistividade do solo (Ω·m) · `L`: comprimento do eletrodo ou total de condutores da malha (m) · `d`: diâmetro (m) · `n`: número de hastes · `s`: espaçamento entre hastes (m) · `h`: profundidade (m) · `A`: área da malha (m²)
 
 ## Exemplos
 
-Resultados da calculadora principal para um solo de 100 Ω·m:
+Resultados para um solo de 100 Ω·m:
 
 | Configuração | Medidas | Resultado |
 |---|---|---|
-| Haste única | L = 3 m, d = 0,016 m | 29,82 Ω |
-| 3 hastes em linha | L = 2,4 m, d = 0,016 m, s = 2,4 m | 14,79 Ω |
-| Condutor horizontal | L = 15 m, d = 0,010 m, h = 0,6 m | 9,14 Ω |
-| Malha | A = 36 m², L = 24 m, h = 0,5 m | 11,94 Ω |
+| Haste única | L = 3 m, d = 0,016 m | 33,49 Ω |
+| 3 hastes em linha | L = 2,4 m, d = 0,016 m, s = 2,4 m | 16,32 Ω |
+| Condutor horizontal | L = 15 m, d = 0,010 m, h = 0,6 m | 10,61 Ω |
+| Malha | A = 36 m², L = 24 m, h = 0,5 m | 10,61 Ω |
 
 ## Limitações
 
 - As fórmulas são simplificadas e consideram o solo uniforme.
-- As versões gráfica e de terminal usam métodos diferentes para múltiplas hastes e condutor horizontal, por isso os resultados não coincidem nesses casos. A demonstração com gráficos também usa uma fórmula mais simples para a haste.
 - As faixas de classificação são uma referência geral e não substituem a consulta às normas.
 
 > ⚠️ Projeto de estudo. Não use os resultados como base única para uma instalação real: o projeto deve ser feito por profissional habilitado e confirmado por medição no local.
