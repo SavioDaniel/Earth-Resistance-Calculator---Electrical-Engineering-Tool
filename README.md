@@ -1,168 +1,79 @@
-⚡ Earth Resistance Calculator
-https://img.shields.io/badge/Python-3.8%252B-blue
-https://img.shields.io/badge/GUI-Tkinter-green
-https://img.shields.io/badge/License-MIT-yellow
-https://img.shields.io/badge/Field-Electrical%2520Engineering-orange
+# ⚡ Calculadora de Resistência de Aterramento
 
-A comprehensive tool for calculating electrical grounding resistance developed in Python with an intuitive graphical interface.
+Programa em Python que estima a resistência de um aterramento elétrico a partir da resistividade do solo e das medidas do eletrodo.
 
-🎯 About the Project
-This calculator enables the design of grounding systems through four different configurations, meeting the needs of electrical projects and lightning protection systems (LPS).
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Tkinter](https://img.shields.io/badge/Tkinter-interface-2C3E50?style=for-the-badge)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-gráficos-11557C?style=for-the-badge)
 
-✨ Features
-🔧 Supported Configurations
-📍 Single Vertical Rod
+## O que ele faz
 
-Calculation for single vertical electrodes
+- Calcula a resistência de quatro configurações de aterramento
+- Classifica o resultado por faixas, de até 1 Ω a mais de 10 Ω
+- Sugere melhorias quando a resistência passa de 10 Ω
+- Mostra em gráficos o efeito do solo, do comprimento e do diâmetro da haste
 
-Formula: R = ρ/(2πL) × [ln(4L/d) - 1]
+## Programas
 
-📏 Multiple Rods in Line
+Os arquivos ficam na pasta `aterramento/`:
 
-System with multiple aligned rods
+| Arquivo | O que é | Precisa instalar |
+|---|---|---|
+| `Calculo_Geral_Aterramento.py` | Calculadora com interface gráfica (**comece por aqui**) | Nada além do Python |
+| `Calculo_Simples.py` | Versão para o terminal, com o cálculo detalhado para hastes | Nada além do Python |
+| `Interface_Grafica.py` | Demonstração interativa com gráficos para uma haste | `matplotlib` e `numpy` |
 
-Considers mutual effect between rods
+## Como rodar
 
-Formula: R = ρ/(2πnL) × [ln(4L/d) - 1 + 2(L/s)ln(2n/π)]
+Você precisa do Python 3. No Linux, talvez seja preciso instalar o Tkinter à parte (`sudo apt install python3-tk`).
 
-➖ Buried Horizontal Conductor
+```bash
+git clone https://github.com/SavioDaniel/Earth-Resistance-Calculator---Electrical-Engineering-Tool.git
+cd Earth-Resistance-Calculator---Electrical-Engineering-Tool/aterramento
+python Calculo_Geral_Aterramento.py
+```
 
-Underground horizontal electrodes
+Depois, escolha o tipo de eletrodo, informe a resistividade do solo, preencha as medidas e clique em **Calcular resistência**. Use ponto nos decimais, como `0.016`.
 
-Applied Dwight's formula
+Para abrir a demonstração com gráficos:
 
-Formula: R = ρ/(2πL) × [ln(2L/d) + ln(L/2h) - 2 + 2h/L]
+```bash
+pip install matplotlib numpy
+python Interface_Grafica.py
+```
 
-🔲 Grounding Grid
+## Fórmulas da calculadora principal
 
-Mesh systems for substations
+| Configuração | Fórmula |
+|---|---|
+| Haste vertical única | `R = ρ/(2πL) × [ln(4L/d) − 1]` |
+| Múltiplas hastes em linha | `R = ρ/(2πnL) × [ln(4L/d) − 1 + 2(L/s) × ln(2n/π)]` |
+| Condutor horizontal enterrado | `R = ρ/(2πL) × [ln(2L/d) + ln(L/2h) − 2 + 2h/L]` |
+| Malha | `R = ρ × (1/L + 1/√(20A)) × [1 + 1/(1 + h√(A/10))]` |
 
-Simplified formula for rectangular grids
+`ρ`: resistividade do solo (Ω·m) · `L`: comprimento do eletrodo ou total de condutores da malha (m) · `d`: diâmetro (m) · `n`: número de hastes · `s`: espaçamento entre hastes (m) · `h`: profundidade (m) · `A`: área da malha (m²)
 
-Formula: R = ρ × (1/L + 1/√(20A)) × (1 + 1/(1 + h√(A/10)))
+## Exemplos
 
-🚀 How to Use
-Prerequisites
-Python 3.8 or higher
+Resultados da calculadora principal para um solo de 100 Ω·m:
 
-Libraries: tkinter (included in standard Python installation)
+| Configuração | Medidas | Resultado |
+|---|---|---|
+| Haste única | L = 3 m, d = 0,016 m | 29,82 Ω |
+| 3 hastes em linha | L = 2,4 m, d = 0,016 m, s = 2,4 m | 14,79 Ω |
+| Condutor horizontal | L = 15 m, d = 0,010 m, h = 0,6 m | 9,14 Ω |
+| Malha | A = 36 m², L = 24 m, h = 0,5 m | 11,94 Ω |
 
-Installation
-bash
-# Clone the repository
-git clone https://github.com/your-username/earth-resistance-calculator.git
+## Limitações
 
-# Enter the directory
-cd earth-resistance-calculator
+- As fórmulas são simplificadas e consideram o solo uniforme.
+- As versões gráfica e de terminal usam métodos diferentes para múltiplas hastes e condutor horizontal, por isso os resultados não coincidem nesses casos. A demonstração com gráficos também usa uma fórmula mais simples para a haste.
+- As faixas de classificação são uma referência geral e não substituem a consulta às normas.
 
-# Run the application
-python grounding_calculator.py
-Execution
-Run the Python script
+> ⚠️ Projeto de estudo. Não use os resultados como base única para uma instalação real: o projeto deve ser feito por profissional habilitado e confirmado por medição no local.
 
-Select the desired electrode type
+## Autor
 
-Enter soil resistivity
+**Sávio Daniel**, formado em Engenharia da Computação.
 
-Fill in configuration-specific data
-
-Click "Calculate Resistance"
-
-📊 Usage Examples
-Single Rod Calculation
-python
-Soil resistivity: 100 Ω.m
-Rod length: 3.0 m
-Rod diameter: 0.016 m
-Result: 35.12 Ω
-Grid Calculation
-python
-Soil resistivity: 100 Ω.m
-Grid area: 36 m²
-Total conductor length: 24 m
-Depth: 0.5 m
-Result: 11.94 Ω
-🧪 Calculation Validation
-All calculations have been manually validated and follow established electrical engineering formulas:
-
-Single rod: Modified Dwight's formula
-
-Multiple rods: Schwarz's formula for aligned rods
-
-Horizontal conductor: Complete Dwight's formula
-
-Grid: Simplified formula for rectangular grids
-
-📈 Results Analysis
-The system includes automatic analysis according to technical standards:
-
-✅ Excellent: ≤ 1Ω (Sensitive systems)
-
-✅ Very Good: ≤ 5Ω (Telecommunications)
-
-✅ Good: ≤ 10Ω (Power systems)
-
-❌ Needs improvement: > 10Ω
-
-🛠️ Technologies Used
-Language: Python 3.8+
-
-Graphical Interface: Tkinter
-
-Mathematics: Math library
-
-Validation: Exception handling
-
-📁 Project Structure
-text
-earth-resistance-calculator/
-│
-├── grounding_calculator.py
-├── README.md
-├── requirements.txt
-├── LICENSE
-└── examples/
-    └── usage_examples.md
-👨‍💻 Development
-To contribute:
-Fork the project
-
-Create a feature branch (git checkout -b feature/AmazingFeature)
-
-Commit your changes (git commit -m 'Add some AmazingFeature')
-
-Push to the branch (git push origin feature/AmazingFeature)
-
-Open a Pull Request
-
-📄 License
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-🎓 Applications
-Building and industrial electrical projects
-
-Lightning protection systems (LPS)
-
-Electrical substations
-
-Telecommunications
-
-Testing laboratories
-
-⚠️ Disclaimer
-This tool is for preliminary design only. Final validation must be performed through on-site measurements by qualified professionals.
-
-🔬 Testing Data
-The calculator has been tested with the following reference values:
-
-Configuration	Parameters	Expected Result
-Single Rod	ρ=100Ω.m, L=3.0m, d=0.016m	35.12 Ω
-Multiple Rods	ρ=100Ω.m, n=3, L=2.4m, d=0.016m, s=2.4m	14.79 Ω
-Horizontal Conductor	ρ=100Ω.m, L=15m, d=0.010m, h=0.6m	9.14 Ω
-Grounding Grid	ρ=100Ω.m, A=36m², L=24m, h=0.5m	11.94 Ω
-📞 Contact
-Your Name - @SavioDaniel
-
-Project Link: https://github.com/SavioDaniel/Earth-Resistance-Calculator---Electrical-Engineering-Tool
-
-⭐️ If this project was useful, please give it a star!
+[GitHub](https://github.com/SavioDaniel) · [LinkedIn](https://www.linkedin.com/in/savio-daniel-matos-marinho-746a94210)
